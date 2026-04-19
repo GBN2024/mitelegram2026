@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Clone</title>
+    <script src="https://unpkg.com"></script>
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        .bg-telegram { background-color: #242F3D; } /* Azul oscuro Telegram */
+        .bg-chat { background-color: #0E1621; } /* Fondo chat */
+        .bg-msg-in { background-color: #182533; } /* Mensaje recibido */
+        .bg-msg-out { background-color: #2B5278; } /* Mensaje enviado */
+        .sidebar { border-right: 1px solid #101921; }
+    </style>
+</head>
+<body class="bg-chat text-white overflow-hidden">
+
+<div id="app" class="flex h-screen w-full">
+    <!-- Barra Lateral -->
+    <div class="sidebar w-1/4 bg-telegram hidden md:flex flex-col">
+        <div class="p-4 flex items-center border-b border-[#101921]">
+            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold">M</div>
+            <span class="ml-3 font-semibold text-lg">Mis Chats</span>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            <div v-for="chat in chats" :key="chat.id" class="p-4 flex items-center hover:bg-[#2b3949] cursor-pointer transition">
+                <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-xl">{{ chat.icon }}</div>
+                <div class="ml-4 overflow-hidden">
+                    <div class="font-bold truncate">{{ chat.name }}</div>
+                    <div class="text-sm text-gray-400 truncate">{{ chat.lastMsg }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área de Chat -->
+    <div class="flex-1 flex flex-col h-full">
+        <!-- Cabecera -->
+        <div class="bg-telegram p-3 flex items-center shadow-md">
+            <div class="md:hidden mr-3">☰</div>
+            <div class="font-bold">Canal Principal</div>
+            <div class="ml-auto text-gray-400 text-sm">bot activo</div>
+        </div>
+
+        <!-- Mensajes -->
+        <div class="flex-1 p-4 overflow-y-auto space-y-4" id="chatbox">
+            <div v-for="m in mensajes" :key="m.id" 
+                 :class="m.autor === 'Yo' ? 'justify-end' : 'justify-start'" class="flex w-full">
+                <div :class="m.autor === 'Yo' ? 'bg-msg-out' : 'bg-msg-in'" 
+                     class="max-w-[70%] p-3 rounded-lg shadow-sm relative">
+                    <div v-if="m.autor !== 'Yo'" class="text-blue-400 text-xs font-bold mb-1">{{ m.autor }}</div>
+                    <p class="text-sm">{{ m.texto }}</p>
+                    <span class="text-[10px] text-gray-400 block text-right mt-1">{{ m.hora }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input de mensaje -->
+        <div class="bg-telegram p-4 flex items-center gap-3">
+            <input v-model="nuevoMsg" @keyup.enter="enviar" type="text" placeholder="Escribe un mensaje..." 
+                   class="flex-1 bg-chat border-none outline-none p-3 rounded-md text-white placeholder-gray-500">
+            <button @click="enviar" class="bg-blue-500 hover:bg-blue-600 p-3 rounded-full transition">
+                <svg xmlns="http://w3.org" width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp } = Vue
+    createApp({
+        data() {
+            return {
+                nuevoMsg: '',
+                chats: [
+                    { id: 1, name: 'Soporte Técnico', lastMsg: 'Hola, ¿en qué te ayudo?', icon: '🛠️' },
+                    { id: 2, name: 'Mi Bot de Signal', lastMsg: 'Comando recibido ✅', icon: '🤖' }
+                ],
+                mensajes: [
+                    { id: 1, autor: 'Bot', texto: '¡Bienvenido a tu clon de Telegram!', hora: '10:00' },
+                    { id: 2, autor: 'Yo', texto: '¿Cómo funciona esto?', hora: '10:01' }
+                ]
+            }
+        },
+        methods: {
+            enviar() {
+                if (this.nuevoMsg.trim() === '') return;
+                
+                // Agrego mensaje del usuario
+                this.mensajes.push({
+                    id: Date.now(),
+                    autor: 'Yo',
+                    texto: this.nuevoMsg,
+                    hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+
+                const tempMsg = this.nuevoMsg;
+                this.nuevoMsg = '';
+
+                // Simulo respuesta del Bot (Aquí conectarías tu lógica de bot)
+                setTimeout(() => {
+                    this.mensajes.push({
+                        id: Date.now() + 1,
+                        autor: 'Bot',
+                        texto: `Recibí tu mensaje: "${tempMsg}". Mi lógica está lista.`,
+                        hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+                    this.scrollDown();
+                }, 1000);
+
+                this.scrollDown();
+            },
+            scrollDown() {
+                setTimeout(() => {
+                    const chat = document.getElementById('chatbox');
+                    chat.scrollTop = chat.scrollHeight;
+                }, 50);
+            }
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
